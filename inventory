@@ -1,0 +1,6 @@
+controller ansible_connection=local
+node1      ansible_host=172.17.177.21 ansible_ssh_pass=vagrant ansible_ssh_private_key_file=/home/vagrant/node1privatekey
+node2      ansible_host=172.17.177.22 ansible_ssh_pass=vagrant ansible_ssh_private_key_file=/home/vagrant/node2privatekey
+
+[nodes]
+node[1:2]

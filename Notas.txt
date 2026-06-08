@@ -1,0 +1,36 @@
+Si solo dejamos que se aprovisione con "ansible_local", se producen los siguientes errores de ssh
+https://www.schakko.de/2020/01/10/fixing-unprotected-key-file-when-using-ssh-or-ansible-inside-wsl/
+https://stackoverflow.com/questions/61004090/failed-to-connect-to-the-host-via-ssh-host-key-verification-failed
+
+Asi que una vez acabado el "vagrant up", entramos en la maquina con:
+
+vagrant ssh controller
+
+y ejecutamos los siguientes comandos para copiar los ficheros de /vagrant al directorio de /home/vagrant
+
+No se puede introducir estos comandos dentro de un provision tipo "SHELL" porque falla al ejecutar el cp (debe ser que todavia no está sincronizado con vagrant en el host?)
+Importante tambien ejecutar el "chown" porque sino ansible no puede leer las claves privadas
+
+No se pueden cambiar los permisos directamente en /vagrant porque la carpeta está compartida con Windows y no se ejecuta bien.
+
+IMPORTANTE! Debido previsiblemente al tipo de box de Vagrant, las claves ssh no funcionan. Asi que la solucion (no recomendable en entornos de produccion) es añadir el password del usuario vagrant para poder conectarse a las maquinas por ssh
+
+node1      ansible_host=172.17.177.21 ansible_ssh_pass=vagrant ansible_ssh_private_key_file=/home/vagrant/node1privatekey
+
+sudo cp /vagrant/ansible.cfg .
+sudo cp /vagrant/.vagrant/machines/node1/virtualbox/private_key node1privatekey
+sudo cp /vagrant/.vagrant/machines/node2/virtualbox/private_key node2privatekey
+sudo cp /vagrant/inventory .
+sudo cp /vagrant/example.yml .
+sudo chmod 600 /home/vagrant/node1privatekey
+sudo chmod 600 /home/vagrant/node2privatekey
+
+export ANSIBLE_CONFIG=ansible.cfg
+sudo echo $ANSIBLE_CONFIG
+
+sudo chown vagrant node1privatekey node2privatekey
+ansible all -i inventory -m ping
+ansible node1 -i inventory -m ping
+ansible nodes -i inventory -m ping
+
+ansible-playbook --inventory-file=inventory -v example.yml
